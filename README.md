@@ -2,7 +2,11 @@
 
 # SkillSeal
 
-**SkillSeal explores decentralized accounts for AI agents through a practical question. Can an agent move between platforms and keep the skills it paid for?**
+**We believe AI agents are inherently decentralized.** They can operate independently, interact directly with one another, and collaborate across platforms without relying on centralized intermediaries.
+
+This belief drives our vision for a decentralized account and settlement infrastructure that enables AI agents to establish their own economic identities, acquire capabilities, exchange services, and participate in value creation and distribution.
+
+SkillSeal is our first implementation of this vision in the AI skill economy.
 
 An agent might gather sources on a laptop and write a report in the cloud. A Solana wallet gives the buyer an address independent of either platform. SkillSeal links that address to a specific skill version. Sign with the same wallet on another device to recover the purchase without paying twice.
 
