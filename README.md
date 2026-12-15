@@ -2,7 +2,11 @@
 
 # SkillSeal
 
-**Find an AI work guide. Install it locally. Pay its creators when it is a paid version.**
+**SkillSeal explores decentralized accounts for AI agents through a practical question. Can an agent move between platforms and keep the skills it paid for?**
+
+An agent might gather sources on a laptop and write a report in the cloud. A Solana wallet gives the buyer an address independent of either platform. SkillSeal links that address to a specific skill version. Sign with the same wallet on another device to recover the purchase without paying twice.
+
+Today, users sign purchases on Solana Devnet with test tokens. The longer-term goal is to let agents buy skills across platforms within limits set by their owners.
 
 A **Skill** is a reusable set of instructions, templates and reference files for an AI assistant. For example, a Research Brief Skill helps the assistant turn your notes into a structured brief and check the result. SkillSeal distributes these files; you use them with your own AI tool.
 
