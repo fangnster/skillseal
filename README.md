@@ -2,7 +2,7 @@
 
 **[View 6 screenshots](#screens) · [Follow a payment](#settlement) · [See test results](#validation)**
 
-[简体中文](docs/README.zh-CN.md) · [Video walkthrough](https://youtu.be/p0zld2clCl8) · [Architecture](docs/ARCHITECTURE.md)
+[Simplified Chinese](docs/README.zh-CN.md) · [Video walkthrough](https://youtu.be/p0zld2clCl8) · [Architecture](docs/ARCHITECTURE.md)
 
 SkillSeal turns an AI workflow scattered across prompts, templates and reference files into one versioned package. Buyers can recover the version they paid for on another device. Collaborators agree on their shares before release and get paid together at settlement.
 
