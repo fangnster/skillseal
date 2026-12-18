@@ -1,36 +1,91 @@
-<img src="docs/assets/skillseal-mark.png" alt="SkillSeal logo" width="80" height="80" />
+# SkillSeal | AI skill marketplace and settlement
 
-# SkillSeal
+**[View 6 screenshots](#screens) · [Follow a payment](#settlement) · [See test results](#validation)**
 
-**We believe AI agents are inherently decentralized.** They can operate independently, interact directly with one another, and collaborate across platforms without relying on centralized intermediaries.
+[简体中文](docs/README.zh-CN.md) · [Video walkthrough](https://youtu.be/p0zld2clCl8) · [Architecture](docs/ARCHITECTURE.md)
 
-This belief drives our vision for a decentralized account and settlement infrastructure that enables AI agents to establish their own economic identities, acquire capabilities, exchange services, and participate in value creation and distribution.
+SkillSeal turns an AI workflow scattered across prompts, templates and reference files into one versioned package. Buyers can recover the version they paid for on another device. Collaborators agree on their shares before release and get paid together at settlement.
 
-SkillSeal is our first implementation of this vision in the AI skill economy.
+- **Publish.** Bundle a Skill, set its license and price, and collect each author's approval.
+- **Buy.** Check the version and payout split before signing. Free Skills need no wallet.
+- **Recover.** Reinstall with the same wallet or restore a private session without paying twice.
 
-An agent might gather sources on a laptop and write a report in the cloud. A Solana wallet gives the buyer an address independent of either platform. SkillSeal links that address to a specific skill version. Sign with the same wallet on another device to recover the purchase without paying twice.
+**Solana Devnet tests** · 1 test USDC split 70/30 · Refund tested after 600 seconds · 5 of 5 files restored byte for byte. Users sign purchases with test tokens.
 
-Today, users sign purchases on Solana Devnet with test tokens. The longer-term goal is to let agents buy skills across platforms within limits set by their owners.
+<a id="screens"></a>
 
-A **Skill** is a reusable set of instructions, templates and reference files for an AI assistant. For example, a Research Brief Skill helps the assistant turn your notes into a structured brief and check the result. SkillSeal distributes these files; you use them with your own AI tool.
+## Interface walkthrough
 
-[Open the website](https://skillseal-47-236-112-184.sslip.io/) · [中文介绍](docs/README.zh-CN.md) · [Watch the product demo](https://youtu.be/p0zld2clCl8)
+The running app shows **Research Brief**, a five-file Skill that helps an AI assistant turn sources into a cited brief and flag contradictions. The MIT sample is free. A local test listing uses the same files to exercise checkout with simulated funds. The captures show separate demo sessions. Select an image to enlarge it.
 
-## The problem
+**1 · Marketplace.** Find a Skill and compare its price and version before opening the listing.
 
-A useful workflow is often scattered across prompt links, folders and messages. Developers need the complete package and a clear version. Creators need a way to deliver it, get paid, and share that payment when several people contributed.
+![Marketplace showing Research Brief v1.0.0 with two creators and a test price](docs/assets/walkthrough/market-en.png)
 
-## How it works
+**2 · Version details.** Check the license and the two approvals for the 70/30 split. A shared link identifies this exact release.
 
-1. **Find and install.** Choose a Skill on the website. Download its ZIP or use the standalone installer. Free Skills need no wallet.
-2. **Publish and share.** Upload a package, set its license and price, and share its version link after review. Collaborators approve their shares first.
-3. **Pay and recover.** Paid versions use a wallet payment. A completed purchase can be installed again without paying twice. Unsettled payments become refundable after ten minutes.
+![Version page with installation command, license terms and approved shares](docs/assets/walkthrough/version-en.png)
 
-## Why Solana?
+**3 · Creator studio.** The browser validates five files before publication. This draft uses the free release option.
 
-Solana is the payment and receipt layer. One transaction records access to the chosen version and pays the agreed collaborator shares together. Our test used **1 test USDC**, split **0.7 / 0.3** between two collaborators. USDC is a dollar-denominated token; the demo uses test tokens with no real-money value.
+![Creator form with five validated files, version, description and license](docs/assets/walkthrough/creator-en.png)
 
-This first version targets developers who already use wallets. Traditional payment services can also support delivery and splits. SkillSeal does not yet give autonomous agents a spending budget or permission system.
+**4 · Checkout.** Review the price, recipients and refund terms before signing. The local demo uses the CLI to simulate payment.
+
+![Checkout awaiting a wallet with 70 and 30 percent shares](docs/assets/walkthrough/checkout-en.png)
+
+**5 · License granted.** A completed demo order shows the approved shares and confirms that the installer can continue. The [Devnet record](docs/ONLINE-ACCEPTANCE.md) separately verifies the amounts received.
+
+![Granted version license and order synchronization controls](docs/assets/walkthrough/license-en.png)
+
+**6 · Purchase recovery.** The browser uses the existing order to decrypt the files locally and download a ZIP. Keep the recovery file private.
+
+![Recovery screen confirming local decryption and ZIP download without another payment](docs/assets/walkthrough/restore-en.png)
+
+<a id="settlement"></a>
+
+## How a purchase settles
+
+Suppose two authors agree to share a 1 test USDC payment. The buyer signs a payment into escrow. A separate settlement transaction grants the version license and pays both authors together. This prevents a partial settlement in which only one author is paid.
+
+```mermaid
+flowchart TD
+  A["Download encrypted package and verify wallet"] --> B{"Wallet already licensed for this version?"}
+  B -->|Yes| G["Reuse the grant without a second payout"]
+  B -->|No| C["Buyer signs payment into escrow"]
+  C --> D{"Order outcome"}
+  D -->|Settled| E["One transaction grants access and pays 0.70 and 0.30 test USDC"]
+  D -->|Still unsettled after 600 seconds| F["Original buyer can sign a refund request"]
+  E --> H["Verify finalized grant and deliver sealed key"]
+  G --> H
+  H --> I["Decrypt and install locally"]
+```
+
+**If the connection drops after payment**, the installer can resume the saved order. The service checks finalized Solana state before releasing the key. A transaction hash alone cannot unlock the files. A settled order cannot use the timeout refund path.
+
+<a id="validation"></a>
+
+## Engineering validation
+
+| Check | Observed result |
+| --- | --- |
+| Local application tests | 39 TypeScript tests passed. The browser recovery ZIP matched all five source files byte for byte. |
+| Contract integration | Two local Rust/SBF integration tests passed in the recorded contract run. |
+| Devnet payout | One test USDC settled as 0.70 and 0.30 to the two approved recipients. |
+| Interrupted installation | The client exited after payment. Recovery finished with one finalized payment and one settlement. |
+| Reinstallation | A fresh session reused the existing license without another charge or payout. |
+| Refund | An early request returned HTTP 409. After 600 seconds the buyer reclaimed the unsettled test funds. Neither author received a payout. |
+| Browser and backup recovery | Phantom checkout and ZIP recovery passed. An isolated restore verified the encrypted backup. |
+
+[October 2026 Devnet acceptance](docs/ONLINE-ACCEPTANCE.md) · [Recorded test data](docs/ONLINE-EVIDENCE.json) · [Contract and local tests](VALIDATION.md)
+
+## Architecture and limits
+
+Next.js and TypeScript handle publishing, checkout and recovery. SQLite tracks orders and challenges. The Rust/Anchor program on Solana records escrow, licenses and payouts. An encrypted vault holds content keys. The service checks the grant and delivers a key sealed to the buyer's session for local decryption.
+
+The service controls initial key delivery. Buyers can copy decrypted files, and a purchase record grants access under the version's license without establishing copyright ownership. There has been no independent security audit.
+
+**Longer-term goal.** A wallet can identify a buyer across tools. Letting agents purchase capabilities independently will also require owner-defined budgets and permissions. Today users authorize payments on Devnet. These tests establish no mainnet revenue or customer adoption.
 
 ## Try it free
 
@@ -45,12 +100,6 @@ skillseal sample --server https://fangnster.github.io/skillseal --destination ./
 
 Load `skills/research-brief/SKILL.md` into your AI tool, supply your own notes, and review the result. SkillSeal does not run the AI model for you.
 
-## What is working today
-
-The website is live. Download, purchase, agreed payouts, recovery, timeout refund and backup restoration passed verification. **Paid checkout is Solana Devnet only: test money, no claimed customers or revenue.** [Recorded evidence](docs/ONLINE-ACCEPTANCE.md).
-
-The service holds paid-content keys. Downloaded files can be copied; the purchase record does not prove copyright ownership. There is no independent security audit yet.
-
 ## For developers
 
 [Install and recover](docs/INSTALL.md) · [Architecture](docs/ARCHITECTURE.md) · [Publish Skills](docs/PLATFORM.md) · [Deploy](docs/DEPLOYMENT.md) · [Validation](VALIDATION.md) · [Competition preparation](docs/HACKATHON.md) · [Founder](docs/PITCH.md)
@@ -63,3 +112,5 @@ pnpm run demo
 ```
 
 This local demo simulates payment. Public Devnet evidence is recorded separately. Application source and the sample are MIT licensed; each external Skill keeps its own license.
+
+[Hosted test checkout](https://skillseal-47-236-112-184.sslip.io/) availability may vary. The local demo runs independently.
